@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>МиниАвтосервис у Овика - ремонт авто без лишних работ</title>
+  <meta name="description" content="МиниАвтосервис у Овика в Хотьково: ремонт от замены масла, тормозов и электрики до двигателя, ГРМ, АКПП и выхлопа. Рейтинг 4,7 на Яндекс.Картах.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="./js/three.min.js" defer></script>
+
+  <style>
+    /* Секция: базовая система и переменные */
+    :root {
+      --bg: #080B12;
+      --card: #0E1320;
+      --accent: #1D6FFF;
+      --accent-hover: #4D9FFF;
+      --metal: #7A8CA0;
+      --text: #F0F4FF;
+      --muted: #6B7A90;
+      --border: rgba(255,255,255,0.08);
+      --glow: rgba(29,111,255,0.3);
+      --glass: rgba(255,255,255,0.04);
+      --glass-strong: rgba(255,255,255,0.07);
+      --black-glass: rgba(8,11,18,0.75);
+      --radius: 20px;
+      --container: 1180px;
+      --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.10), 0 8px 32px rgba(0,0,0,0.4);
+      --shadow-blue: 0 0 0 1px rgba(77,159,255,0.20), 0 18px 46px rgba(29,111,255,0.26);
+    }
+
+    *,
+    html,
+    body {
+      box-sizing: border-box;
+      font-family: "Inter", sans-serif;
+    }
+
+    html {
+      min-height: 100%;
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 5%, rgba(29,111,255,0.20), transparent 34rem),
+        radial-gradient(circle at 90% 20%, rgba(77,159,255,0.10), transparent 28rem),
+        linear-gradient(180deg, #080B12 0%, #090D16 48%, #080B12 100%);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      text-rendering: optimizeLegibility;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 999px;
+      filter: blur(110px);
+      opacity: 0.65;
+    }
+
+    body::before {
+      width: 420px;
+      height: 420px;
+      left: -160px;
+      top: 28vh;
+      background: radial-gradient(circle, rgba(29,111,255,0.34), transparent 68%);
+    }
+
+    body::after {
+      width: 520px;
+      height: 520px;
+      right: -240px;
+      bottom: 8vh;
+      background: radial-gradient(circle, rgba(29,111,255,0.26), transparent 70%);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+    }
+
+    .container {
+      width: calc(100% - 40px);
+      max-width: var(--container);
+      margin: 0 auto;
+    }
+
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 112px 0;
+    }
+
+    .section-head {
+      max-width: 760px;
+      margin-bottom: 42px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      color: var(--accent-hover);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 24px;
+      font-size: clamp(54px, 7vw, 80px);
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      overflow-wrap: break-word;
+    }
+
+    h2 {
+      margin-bottom: 18px;
+      font-size: clamp(36px, 5vw, 58px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+    }
+
+    h3 {
+      margin-bottom: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+    }
+
+    .lead {
+      color: var(--metal);
+      font-size: clamp(17px, 2vw, 21px);
+      font-weight: 400;
+      line-height: 1.7;
+      overflow-wrap: break-word;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .glass {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+
+    .btn {
+      min-height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 22px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      box-shadow: 0 0 0 rgba(29,111,255,0);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+    }
+
+    .btn svg,
+    .icon {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    [data-reveal].visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Секция: фиксированный стеклянный хедер */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(8,11,18,0.75);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+    }
+
+    .header-inner {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(77,159,255,0.32);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(29,111,255,0.24), rgba(255,255,255,0.04));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 34px rgba(29,111,255,0.24);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 8px 10px;
+      border: 2px solid var(--accent-hover);
+      border-top: 0;
+      border-radius: 0 0 20px 20px;
+      opacity: 0.42;
+    }
+
+    .brand-text strong,
+    .brand-text span {
+      display: block;
+    }
+
+    .brand-text strong {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 300;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav a {
+      position: relative;
+      color: var(--metal);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -8px;
+      width: 0;
+      height: 2px;
+      background: var(--accent-hover);
+      border-radius: 99px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+    }
+
+    .menu-toggle span,
+    .menu-toggle span::before,
+    .menu-toggle span::after {
+      content: "";
+      display: block;
+      width: 19px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 99px;
+    }
+
+    .menu-toggle span::before {
+      transform: translateY(-7px);
+    }
+
+    .menu-toggle span::after {
+      transform: translateY(5px);
+    }
+
+    /* Секция: hero с фото и стеклянной плашкой */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 138px 0 54px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: -32px 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(8,11,18,0.70), rgba(8,11,18,0.82)),
+        url("./images/service-chassis.png");
+      background-position: center;
+      background-size: cover;
+      will-change: transform;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(90deg, rgba(8,11,18,0.94) 0%, rgba(8,11,18,0.62) 52%, rgba(8,11,18,0.86) 100%),
+        radial-gradient(circle at 72% 28%, rgba(29,111,255,0.22), transparent 28rem);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 170px;
+      background: linear-gradient(180deg, transparent, var(--bg));
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      align-items: end;
+      gap: 36px;
+    }
+
+    .hero-card {
+      position: relative;
+      width: 100%;
+      max-width: 840px;
+      padding: clamp(28px, 5vw, 54px);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -120px;
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, rgba(29,111,255,0.36), transparent 70%);
+      filter: blur(80px);
+    }
+
+    .hero-kicker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 12px;
+      color: var(--metal);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-hover);
+      box-shadow: 0 0 16px var(--glow);
+    }
+
+    .hero-title-accent {
+      display: inline;
+      color: var(--accent-hover);
+      font-weight: 900;
+      text-shadow: 0 0 46px rgba(29,111,255,0.42);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .hero-proof {
+      align-self: stretch;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-proof .glass {
+      position: relative;
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .hero-proof .glass::after {
+      content: "";
+      position: absolute;
+      right: -34px;
+      bottom: -36px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(77,159,255,0.18), transparent 66%);
+      filter: blur(26px);
+    }
+
+    .proof-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      color: var(--accent-hover);
+      background: rgba(29,111,255,0.14);
+      border: 1px solid rgba(77,159,255,0.25);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 26px rgba(29,111,255,0.16);
+    }
+
+    .proof-number {
+      display: block;
+      color: var(--accent-hover);
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .proof-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--metal);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .brand-strip {
+      position: relative;
+      z-index: 2;
+      margin-top: 58px;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .brand-strip-inner {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(82px, 1fr));
+      gap: 10px;
+      color: var(--metal);
+      text-align: center;
+      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-strip span {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.025);
+    }
+
+    /* Секция: услуги */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .service-card {
+      position: relative;
+      min-height: 100%;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .service-card::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -80px;
+      bottom: -80px;
+      background: radial-gradient(circle, rgba(29,111,255,0.20), transparent 70%);
+      filter: blur(80px);
+    }
+
+    .service-photo {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      filter: saturate(0.82) contrast(1.08) brightness(0.82);
+    }
+
+    .service-body {
+      position: relative;
+      z-index: 1;
+      padding: 22px 4px 4px;
+    }
+
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      color: var(--accent-hover);
+      background: rgba(29,111,255,0.12);
+      border: 1px solid rgba(77,159,255,0.22);
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    .service-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    /* Секция: преимущества с анимированными цифрами */
+    .stats {
+      padding-top: 0;
+    }
+
+    .stats-panel {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .stats-panel::before {
+      content: "";
+      position: absolute;
+      inset: -40% 20%;
+      background: radial-gradient(circle, rgba(29,111,255,0.18), transparent 60%);
+      filter: blur(100px);
+    }
+
+    .stat-item {
+      position: relative;
+      z-index: 1;
+      padding: 34px;
+      background: rgba(14,19,32,0.66);
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child {
+      border-right: 0;
+    }
+
+    .stat-value {
+      display: block;
+      color: var(--accent);
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      text-shadow: 0 0 35px rgba(29,111,255,0.32);
+    }
+
+    .stat-label {
+      display: block;
+      margin-top: 12px;
+      color: var(--metal);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Секция: мастера */
+    .masters-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      align-items: center;
+      gap: 32px;
+    }
+
+    .masters-photo-wrap {
+      position: relative;
+      padding: 12px;
+    }
+
+    .masters-photo-wrap::before,
+    .masters-photo-wrap::after {
+      content: "";
+      position: absolute;
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .masters-photo-wrap::before {
+      inset: -22px 52px 52px -22px;
+      background: rgba(29,111,255,0.10);
+      border: 1px solid rgba(77,159,255,0.18);
+      filter: blur(1px);
+    }
+
+    .masters-photo-wrap::after {
+      right: -20px;
+      bottom: -20px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(29,111,255,0.30), transparent 70%);
+      filter: blur(90px);
+    }
+
+    .masters-photo {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 460px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      filter: saturate(0.9) contrast(1.08) brightness(0.84);
+      box-shadow: 0 24px 70px rgba(0,0,0,0.42);
+    }
+
+    .masters-copy {
+      padding: clamp(26px, 4vw, 44px);
+    }
+
+    .check-list {
+      display: grid;
+      gap: 14px;
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      color: var(--metal);
+      font-weight: 400;
+    }
+
+    .check-list li::before {
+      content: "";
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background:
+        linear-gradient(135deg, var(--accent), var(--accent-hover));
+      box-shadow: 0 0 22px rgba(29,111,255,0.32);
+    }
+
+    /* Секция: таймлайн работы */
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 34px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(77,159,255,0.62), transparent);
+    }
+
+    .step-card {
+      position: relative;
+      padding: 24px;
+    }
+
+    .step-number {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 28px;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      border-radius: 16px;
+      box-shadow: 0 0 34px rgba(29,111,255,0.35);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .step-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Секция: отзывы */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .review-card {
+      padding: 26px;
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      background: linear-gradient(145deg, rgba(29,111,255,0.78), rgba(77,159,255,0.20));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      font-weight: 900;
+      box-shadow: 0 0 30px rgba(29,111,255,0.24);
+    }
+
+    .review-name {
+      display: block;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .review-car {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 300;
+    }
+
+    .stars {
+      margin-bottom: 16px;
+      color: var(--accent-hover);
+      font-size: 16px;
+      letter-spacing: 0.16em;
+    }
+
+    .review-card p {
+      margin-bottom: 0;
+      color: var(--metal);
+      font-size: 15px;
+    }
+
+    /* Секция: финальный CTA и форма */
+    .final {
+      padding-bottom: 84px;
+    }
+
+    .final-panel {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(340px, 0.7fr);
+      gap: 28px;
+      padding: clamp(26px, 5vw, 54px);
+      overflow: hidden;
+    }
+
+    .final-panel::before,
+    .final-panel::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .final-panel::before {
+      width: 360px;
+      height: 360px;
+      left: -120px;
+      top: -140px;
+      background: radial-gradient(circle, rgba(29,111,255,0.34), transparent 68%);
+      filter: blur(90px);
+    }
+
+    .final-panel::after {
+      width: 280px;
+      height: 280px;
+      right: -90px;
+      bottom: -100px;
+      background: radial-gradient(circle, rgba(77,159,255,0.20), transparent 70%);
+      filter: blur(100px);
+    }
+
+    .final-copy,
+    .lead-form {
+      position: relative;
+      z-index: 1;
+    }
+
+    .final-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .lead-form {
+      display: grid;
+      gap: 14px;
+      padding: 22px;
+      background: rgba(14,19,32,0.62);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.10);
+    }
+
+    .form-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field span {
+      color: var(--metal);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      min-height: 52px;
+      width: 100%;
+      padding: 13px 14px;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      font-weight: 500;
+    }
+
+    .checkbox-field {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      align-items: start;
+      gap: 10px;
+      color: var(--metal);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .checkbox-field input {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      margin: 2px 0 0;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .checkbox-field a {
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    input::placeholder {
+      color: rgba(107,122,144,0.82);
+    }
+
+    select {
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--metal) 50%),
+        linear-gradient(135deg, var(--metal) 50%, transparent 50%);
+      background-position:
+        calc(100% - 20px) 22px,
+        calc(100% - 15px) 22px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    option {
+      color: var(--text);
+      background: var(--card);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(77,159,255,0.62);
+      box-shadow: 0 0 0 4px rgba(29,111,255,0.14);
+    }
+
+    .form-message {
+      display: none;
+      margin: 0;
+      padding: 12px 14px;
+      color: var(--text);
+      background: rgba(29,111,255,0.14);
+      border: 1px solid rgba(77,159,255,0.24);
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .form-message.visible {
+      display: block;
+    }
+
+    /* Секция: футер */
+    .site-footer {
+      position: relative;
+      z-index: 1;
+      padding: 56px 0 34px;
+      border-top: 1px solid var(--border);
+      background: rgba(8,11,18,0.84);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr 0.8fr;
+      gap: 28px;
+      margin-bottom: 34px;
+    }
+
+    .footer-col h3 {
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .footer-col p,
+    .footer-col a {
+      display: block;
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 400;
+      text-decoration: none;
+    }
+
+    .copyright {
+      margin: 0;
+      color: rgba(107,122,144,0.78);
+      font-size: 13px;
+      font-weight: 300;
+    }
+
+    /* Секция: десктопные микроанимации */
+    @media (hover: hover) and (pointer: fine) {
+      .nav a::after,
+      .btn,
+      .glass,
+      .service-photo {
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease, filter 0.22s ease, width 0.22s ease;
+      }
+
+      .nav a:hover {
+        color: var(--text);
+      }
+
+      .nav a:hover::after {
+        width: 100%;
+      }
+
+      .btn:hover {
+        transform: scale(1.03);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        box-shadow: 0 0 0 1px rgba(77,159,255,0.34), 0 0 36px rgba(29,111,255,0.54);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255,255,255,0.08);
+        border-color: rgba(77,159,255,0.34);
+        box-shadow: var(--shadow-blue);
+      }
+
+      .service-card:hover,
+      .step-card:hover,
+      .review-card:hover,
+      .hero-proof .glass:hover {
+        transform: translateY(-6px);
+        border-color: rgba(77,159,255,0.34);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 48px rgba(0,0,0,0.46), 0 0 48px rgba(29,111,255,0.14);
+      }
+
+      .service-card:hover .service-photo {
+        filter: saturate(1.05) contrast(1.1) brightness(0.92);
+      }
+
+      .footer-col a:hover {
+        color: var(--accent-hover);
+      }
+    }
+
+    /* Секция: адаптация планшетов */
+    @media (max-width: 1080px) {
+      .hero-layout,
+      .masters-grid,
+      .final-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .services-grid,
+      .stats-panel,
+      .reviews-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .timeline::before {
+        display: none;
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Секция: мобильная адаптация без анимаций и Three.js */
+    @media (max-width: 768px) {
+      #bg-canvas {
+        display: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      .container {
+        width: calc(100% - 28px);
+        max-width: calc(100vw - 28px);
+      }
+
+      .section {
+        padding: 76px 0;
+      }
+
+      h1 {
+        font-size: clamp(30px, 7.3vw, 44px);
+        line-height: 1.04;
+        letter-spacing: -0.035em;
+      }
+
+      h2 {
+        font-size: clamp(30px, 8vw, 48px);
+      }
+
+      [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+
+      .header-inner {
+        min-height: 70px;
+      }
+
+      .brand-text span {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .header-actions .btn {
+        display: none;
+      }
+
+      .nav {
+        position: fixed;
+        left: 14px;
+        right: 14px;
+        top: 82px;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 12px;
+        background: rgba(8,11,18,0.94);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow-glass);
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .nav a {
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+      }
+
+      .nav a::after {
+        display: none;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 104px 0 44px;
+      }
+
+      .hero-card {
+        max-width: 100%;
+        padding: 24px;
+      }
+
+      .hero-card h1,
+      .hero-card .lead {
+        max-width: 100%;
+      }
+
+      .hero-title-accent {
+        display: block;
+      }
+
+      .hero-actions,
+      .final-actions {
+        display: grid;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .brand-strip {
+        margin-top: 34px;
+      }
+
+      .brand-strip-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .services-grid,
+      .stats-panel,
+      .masters-grid,
+      .timeline,
+      .reviews-grid,
+      .final-panel,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-layout > *,
+      .services-grid > *,
+      .timeline > *,
+      .reviews-grid > *,
+      .final-panel > *,
+      .footer-grid > * {
+        min-width: 0;
+      }
+
+      .stat-item {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .stat-item:last-child {
+        border-bottom: 0;
+      }
+
+      .service-photo {
+        height: 185px;
+      }
+
+      .masters-photo {
+        min-height: 320px;
+      }
+
+      .final-panel {
+        padding: 22px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        width: 362px;
+        max-width: calc(100vw - 28px);
+        margin-left: 14px;
+        margin-right: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <!-- Секция: фиксированный стеклянный хедер -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="МиниАвтосервис у Овика">
+          <span class="brand-mark">УО</span>
+          <span class="brand-text">
+            <strong>МиниАвтосервис у Овика</strong>
+            <span>Хотьково · Первомайская, 1</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="site-nav" aria-label="Навигация">
+          <a href="#services">Что ремонтируем</a>
+          <a href="#advantages">Факты</a>
+          <a href="#process">Как проходит ремонт</a>
+          <a href="#reviews">Отзывы</a>
+          <a href="#contact">Запись</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn-primary" href="#contact">Записаться</a>
+          <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-controls="site-nav" aria-expanded="false">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Секция: hero -->
+      <section class="hero" id="top">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="container">
+          <div class="hero-layout">
+            <div class="hero-card glass" data-reveal>
+              <div class="hero-kicker">
+                <span class="pill"><span class="pill-dot"></span> Работаем каждый день 08:00-20:00</span>
+                <span class="pill">4,7 по оценкам на Яндекс.Картах</span>
+              </div>
+              <h1>Ремонтируем авто в Хотьково <span class="hero-title-accent">без лишних работ и туманных цен</span></h1>
+              <p class="lead">Смотрим симптом, называем понятный следующий шаг и беремся за работы от масла, тормозов и электрики до двигателя, ГРМ, АКПП и выхлопа.</p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="tel:+79778822357">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3.09 5.18 2 2 0 0 1 5.11 3h3a2 2 0 0 1 2 1.72c.12.9.33 1.77.63 2.6a2 2 0 0 1-.45 2.11L9.03 10.7a16 16 0 0 0 4.27 4.27l1.27-1.27a2 2 0 0 1 2.11-.45c.83.3 1.7.51 2.6.63A2 2 0 0 1 22 16.92Z"/></svg>
+                  Позвонить
+                </a>
+                <a class="btn btn-secondary" href="#contact">Записаться</a>
+              </div>
+            </div>
+
+            <aside class="hero-proof">
+              <div class="glass" data-reveal>
+                <span class="proof-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6-5.4-2.84-5.4 2.84 1.03-6-4.36-4.25 6.03-.88L12 3Z"/></svg>
+                </span>
+                <span class="proof-number">4,7</span>
+                <span class="proof-label">рейтинг в Яндекс.Картах</span>
+              </div>
+              <div class="glass" data-reveal>
+                <span class="proof-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16V9M12 16V6M16 16v-4"/></svg>
+                </span>
+                <span class="proof-number">76</span>
+                <span class="proof-label">оценок: люди уже проверили сервис на деле</span>
+              </div>
+              <div class="glass" data-reveal>
+                <span class="proof-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/><path d="M8 9h8M8 13h5"/></svg>
+                </span>
+                <span class="proof-number">37</span>
+                <span class="proof-label">отзывов: можно прочитать перед записью</span>
+              </div>
+            </aside>
+          </div>
+
+          <div class="brand-strip glass" data-reveal>
+            <div class="brand-strip-inner" aria-label="Популярные марки автомобилей">
+              <span>Toyota</span>
+              <span>Kia</span>
+              <span>Hyundai</span>
+              <span>Nissan</span>
+              <span>Renault</span>
+              <span>Volkswagen</span>
+              <span>Lada</span>
+              <span>УАЗ</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Секция: услуги -->
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Что ремонтируем</p>
+            <h2>Берём типовые и сложные работы: от ТО до двигателя, электрики и АКПП</h2>
+            <p class="lead">Не нужно угадывать точное название поломки. Опишите, что происходит с машиной: не заводится, стучит, горит ошибка, пропала тяга или пора на обслуживание.</p>
+          </div>
+
+          <div class="services-grid">
+            <article class="service-card glass" data-reveal>
+              <img class="service-photo" src="./images/service-diagnostics.png" alt="Сгенерированное изображение диагностики автомобиля в сервисе">
+              <div class="service-body">
+                <div class="service-icon">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+                </div>
+                <h3>Находим причину, когда авто не заводится или горит ошибка</h3>
+                <p>Проверяем автоэлектрику, электронику, стартеры, генераторы и сигнализацию, чтобы начать ремонт с причины, а не с догадок.</p>
+              </div>
+            </article>
+
+            <article class="service-card glass" data-reveal>
+              <img class="service-photo" src="./images/service-maintenance.png" alt="Сгенерированное изображение замены масла и технического обслуживания">
+              <div class="service-body">
+                <div class="service-icon">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8h14M7 16h10M4 21h16"/></svg>
+                </div>
+                <h3>Меняем масло, фильтры и расходники до того, как поломка станет дорогой</h3>
+                <p>Делаем плановое обслуживание, замену масла, фильтров и колодок, чтобы машина спокойно проходила следующий пробег.</p>
+              </div>
+            </article>
+
+            <article class="service-card glass" data-reveal>
+              <img class="service-photo" src="./images/service-engine.png" alt="Сгенерированное изображение ремонта двигателя и ГРМ">
+              <div class="service-body">
+                <div class="service-icon">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.66 5.66l-6.36 6.36a2 2 0 0 0 2.83 2.83l6.36-6.36a4 4 0 0 0 5.66-5.66l-2.12 2.12-2.83-2.83 2.12-2.12Z"/></svg>
+                </div>
+                <h3>Ремонтируем двигатель, ГРМ, ГБЦ, сцепление, АКПП и выхлоп</h3>
+                <p>Беремся за двигатель, замену ГРМ, ремонт ГБЦ, сцепление, АКПП, выхлопную систему, катализаторы и раскоксовку.</p>
+              </div>
+            </article>
+
+            <article class="service-card glass" data-reveal>
+              <img class="service-photo" src="./images/service-chassis.png" alt="Сгенерированное изображение ремонта тормозов и ходовой">
+              <div class="service-body">
+                <div class="service-icon">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>
+                </div>
+                <h3>Разбираемся со стуками, тормозами, ходовой и дисками</h3>
+                <p>Ремонтируем тормозную систему, ходовую, восстанавливаем рычаги и выполняем дополнительную услугу шиномонтажа: покраску дисков.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Секция: преимущества -->
+      <section class="section stats" id="advantages">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Факты</p>
+            <h2>Открытые факты вместо громких обещаний</h2>
+            <p class="lead">Показываем только то, что можно проверить: рейтинг, оценки, отзывы, график и карточку на Яндекс.Картах.</p>
+          </div>
+          <div class="stats-panel glass" data-reveal>
+            <div class="stat-item">
+              <span class="stat-value" data-counter="4.7" data-decimal="1">0</span>
+              <span class="stat-label">рейтинг в Яндекс.Картах</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" data-counter="76">0</span>
+              <span class="stat-label">оценок клиентов</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" data-counter="37">0</span>
+              <span class="stat-label">отзывов в карточке</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" data-counter="7" data-suffix="/7">0</span>
+              <span class="stat-label">работаем каждый день 08:00-20:00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Секция: мастера -->
+      <section class="section" id="masters">
+        <div class="container masters-grid">
+          <div class="masters-photo-wrap glass" data-reveal>
+            <img class="masters-photo" src="./images/masters-workshop.png" alt="Сгенерированное изображение мастеров за работой в ремонтном боксе">
+          </div>
+          <div class="masters-copy glass" data-reveal>
+            <p class="eyebrow">Подход к ремонту</p>
+            <h2>Сначала выясняем причину, потом согласуем работу</h2>
+            <p class="lead">Так проще избежать лишних замен: мастер начинает с симптома, объясняет, что проверить, и согласует объем до ремонта.</p>
+            <ul class="check-list">
+              <li>Перед приездом звоните и подтверждайте свободное время.</li>
+              <li>В заявке указывайте марку, симптом и нужную услугу.</li>
+              <li>По отзывам клиенты ценят быстрый ремонт и адекватный ценник.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Секция: как мы работаем -->
+      <section class="section" id="process">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Как проходит ремонт</p>
+            <h2>Запись, осмотр, согласование и ремонт проходят без лишних кругов</h2>
+          </div>
+
+          <div class="timeline">
+            <article class="step-card glass" data-reveal>
+              <span class="step-number">01</span>
+              <h3>Позвоните</h3>
+              <p>Назовите симптом и уточните, когда сервис сможет принять автомобиль.</p>
+            </article>
+            <article class="step-card glass" data-reveal>
+              <span class="step-number">02</span>
+              <h3>Опишите симптом</h3>
+              <p>Скажите, что происходит: не заводится, стучит, горит ошибка, пропала тяга или нужен плановый сервис.</p>
+            </article>
+            <article class="step-card glass" data-reveal>
+              <span class="step-number">03</span>
+              <h3>Приезжайте на осмотр</h3>
+              <p>Мастер смотрит машину и объясняет, с какой проверки начать.</p>
+            </article>
+            <article class="step-card glass" data-reveal>
+              <span class="step-number">04</span>
+              <h3>Согласуйте работы</h3>
+              <p>До ремонта обсуждайте объем, ориентир по цене, срок и запчасти.</p>
+            </article>
+            <article class="step-card glass" data-reveal>
+              <span class="step-number">05</span>
+              <h3>Заберите авто с понятным результатом</h3>
+              <p>Получите машину и разберите, что сделали и на что обратить внимание дальше.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Секция: отзывы -->
+      <section class="section" id="reviews">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <p class="eyebrow">Отзывы</p>
+            <h2>Клиенты чаще всего отмечают скорость, адекватную цену и внимательное отношение</h2>
+            <p class="lead">Здесь короткие цитаты из карточки. Перед записью можно открыть Яндекс.Карты и прочитать отзывы целиком.</p>
+          </div>
+
+          <div class="reviews-grid">
+            <article class="review-card glass" data-reveal>
+              <div class="review-head">
+                <div class="avatar">АА</div>
+                <div>
+                  <span class="review-name">Алисултан Арсланалиев</span>
+                  <span class="review-car">марка не указана</span>
+                </div>
+              </div>
+              <div class="stars">★★★★★</div>
+              <p>«Овик и ребята решили проблему буквально за полчаса. Отношение к клиенту и к работе на высшем уровне».</p>
+            </article>
+
+            <article class="review-card glass" data-reveal>
+              <div class="review-head">
+                <div class="avatar">К</div>
+                <div>
+                  <span class="review-name">Кирилл</span>
+                  <span class="review-car">авто на эвакуаторе</span>
+                </div>
+              </div>
+              <div class="stars">★★★★★</div>
+              <p>«Сломался на дороге. Специалисты быстро определили и исправили проблему. Ценник самый адекватный».</p>
+            </article>
+
+            <article class="review-card glass" data-reveal>
+              <div class="review-head">
+                <div class="avatar">МЛ</div>
+                <div>
+                  <span class="review-name">Мария Лазарева</span>
+                  <span class="review-car">марка не указана</span>
+                </div>
+              </div>
+              <div class="stars">★★★★★</div>
+              <p>«Все быстро и качественно. Мастер отзывчивый, внимательный, не пытается раскрутить на лишние деньги».</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Секция: финальная запись -->
+      <section class="section final" id="contact">
+        <div class="container">
+          <div class="final-panel glass" data-reveal>
+            <div class="final-copy">
+              <p class="eyebrow">Запись</p>
+              <h2>Опишите проблему сейчас — мастер быстрее поймет, с чего начать</h2>
+              <p class="lead">Адрес: Первомайская ул., 1, стр. 1, Хотьково. Телефон: +7 (977) 882-23-57. График: каждый день 08:00-20:00.</p>
+              <div class="final-actions">
+                <a class="btn btn-primary" href="tel:+79778822357">Позвонить</a>
+                <a class="btn btn-secondary" href="https://wa.me/79778822357" target="_blank" rel="noopener">WhatsApp</a>
+                <a class="btn btn-secondary" href="https://yandex.ru/maps/-/CPh2vVkb" target="_blank" rel="noopener">Открыть карту</a>
+              </div>
+            </div>
+
+            <form class="lead-form" id="lead-form">
+              <p class="form-title">Заявка на запись</p>
+              <p class="form-message" id="form-message">Заявка готова. Сейчас откроется WhatsApp с текстом обращения.</p>
+              <label class="field">
+                <span>Имя</span>
+                <input name="name" type="text" autocomplete="name" placeholder="Как к вам обратиться" required>
+              </label>
+              <label class="field">
+                <span>Телефон</span>
+                <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7" required>
+              </label>
+              <label class="field">
+                <span>Услуга</span>
+                <select name="service" required>
+                  <option value="">Выберите, с чего начать</option>
+                  <option>Авто не заводится / горит ошибка</option>
+                  <option>Замена масла / ТО / расходники</option>
+                  <option>Двигатель / ГРМ / ГБЦ</option>
+                  <option>Тормоза / ходовая / сцепление</option>
+                  <option>АКПП / выхлоп / катализатор</option>
+                  <option>Не знаю причину, нужна консультация</option>
+                </select>
+              </label>
+              <label class="checkbox-field">
+                <input name="personal_data" type="checkbox" required>
+                <span>Я даю согласие на обработку персональных данных в соответствии с 152-ФЗ для обработки заявки и обратной связи.</span>
+              </label>
+              <label class="checkbox-field">
+                <input name="policy" type="checkbox" required>
+                <span>Я подтверждаю согласие с условиями обработки заявки: сервис может связаться со мной по указанному телефону или в WhatsApp.</span>
+              </label>
+              <button class="btn btn-primary" type="submit">Записаться</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Секция: футер -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h3>МиниАвтосервис у Овика</h3>
+            <p>Ремонтируем авто в Хотьково и показываем факты: рейтинг 4,7, 76 оценок и 37 отзывов на Яндекс.Картах.</p>
+          </div>
+          <div class="footer-col">
+            <h3>Что ремонтируем</h3>
+            <a href="#services">Двигатель, ГРМ и ГБЦ</a>
+            <a href="#services">Электрика, стартеры и генераторы</a>
+            <a href="#services">Тормоза, ходовая и сцепление</a>
+            <a href="#services">Масло, ТО и расходники</a>
+          </div>
+          <div class="footer-col">
+            <h3>Куда ехать и звонить</h3>
+            <a href="tel:+79778822357">+7 (977) 882-23-57</a>
+            <a href="https://yandex.ru/maps/-/CPh2vVkb" target="_blank" rel="noopener">Первомайская ул., 1, стр. 1</a>
+            <p>08:00-20:00 каждый день</p>
+          </div>
+          <div class="footer-col">
+            <h3>Проверьте перед записью</h3>
+            <a href="https://yandex.ru/maps/-/CPh2vVkb" target="_blank" rel="noopener">Открыть отзывы на Яндекс.Картах</a>
+            <a href="#contact">Записаться</a>
+          </div>
+        </div>
+        <p class="copyright">© 2026 МиниАвтосервис у Овика. Рейтинг, адрес и отзывы указаны по карточке Яндекс.Карт.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* Секция: навигация и мобильное меню */
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const mobileWidth = window.matchMedia('(max-width: 768px)');
+    const menuButton = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('#site-nav');
+
+    if (menuButton && nav) {
+      menuButton.addEventListener('click', () => {
+        const isOpen = nav.classList.toggle('open');
+        menuButton.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      nav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          nav.classList.remove('open');
+          menuButton.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    /* Секция: появление элементов при скролле */
+    const revealItems = Array.from(document.querySelectorAll('[data-reveal]'));
+
+    if (mobileWidth.matches) {
+      revealItems.forEach((item) => item.classList.add('visible'));
+    } else {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const parent = entry.target.parentElement;
+          const siblings = parent ? Array.from(parent.querySelectorAll('[data-reveal]')) : revealItems;
+          const index = Math.max(0, siblings.indexOf(entry.target));
+          entry.target.style.setProperty('--delay', `${index * 80}ms`);
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.16 });
+
+      revealItems.forEach((item) => revealObserver.observe(item));
+    }
+
+    /* Секция: счётчики преимуществ */
+    const counterItems = Array.from(document.querySelectorAll('[data-counter]'));
+    let countersStarted = false;
+
+    function animateCounter(element) {
+      const target = Number(element.dataset.counter || 0);
+      const suffix = element.dataset.suffix || '';
+      const decimals = Number(element.dataset.decimal || 0);
+      const duration = target < 10 ? 1600 : 1900;
+      const start = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = target * eased;
+        element.textContent = `${value.toFixed(decimals).replace('.', ',')}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    const statsPanel = document.querySelector('.stats-panel');
+    if (statsPanel && !mobileWidth.matches) {
+      const counterObserver = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && !countersStarted) {
+          countersStarted = true;
+          counterItems.forEach(animateCounter);
+          counterObserver.disconnect();
+        }
+      }, { threshold: 0.35 });
+      counterObserver.observe(statsPanel);
+    } else {
+      counterItems.forEach((item) => {
+        const decimals = Number(item.dataset.decimal || 0);
+        item.textContent = `${Number(item.dataset.counter).toFixed(decimals).replace('.', ',')}${item.dataset.suffix || ''}`;
+      });
+    }
+
+    /* Секция: форма заявки через WhatsApp */
+    const form = document.querySelector('#lead-form');
+    const formMessage = document.querySelector('#form-message');
+
+    if (form) {
+      const phoneInput = form.querySelector('input[name="phone"]');
+      if (phoneInput) {
+        phoneInput.addEventListener('input', () => {
+          phoneInput.value = phoneInput.value.replace(/[^\d+\-()\s]/g, '');
+        });
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const name = String(data.get('name') || '').trim();
+        const phone = String(data.get('phone') || '').trim();
+        const service = String(data.get('service') || '').trim();
+        const personalData = data.get('personal_data');
+        const policy = data.get('policy');
+
+        if (!name || phone.replace(/\D/g, '').length < 10 || !service || !personalData || !policy) {
+          if (formMessage) {
+            formMessage.textContent = 'Укажите имя, телефон, задачу и отметьте оба согласия. После этого подготовим сообщение для записи.';
+            formMessage.classList.add('visible');
+          }
+          return;
+        }
+
+        const message = `Здравствуйте! Хочу записаться в МиниАвтосервис у Овика.%0AИмя: ${encodeURIComponent(name)}%0AТелефон: ${encodeURIComponent(phone)}%0AЗадача: ${encodeURIComponent(service)}`;
+        if (formMessage) {
+          formMessage.textContent = 'Заявка готова. Сейчас откроется WhatsApp с текстом обращения.';
+          formMessage.classList.add('visible');
+        }
+        window.open(`https://wa.me/79778822357?text=${message}`, '_blank', 'noopener');
+      });
+    }
+
+    /* Секция: лёгкий parallax hero на десктопе */
+    const heroBg = document.querySelector('.hero-bg');
+    if (heroBg && finePointer.matches && !mobileWidth.matches) {
+      window.addEventListener('mousemove', (event) => {
+        const y = ((event.clientY / window.innerHeight) - 0.5) * 40;
+        heroBg.style.transform = `translate3d(0, ${Math.max(-20, Math.min(20, y))}px, 0)`;
+      });
+    }
+
+    /* Секция: Three.js фон мастерской */
+    function initThreeBackground() {
+      if (!finePointer.matches || mobileWidth.matches || !window.THREE) return;
+
+      const canvas = document.querySelector('#bg-canvas');
+      if (!canvas) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.z = 5;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      function createParticleSystem(count, color, size) {
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) {
+          positions[i * 3] = Math.random() * 40 - 20;
+          positions[i * 3 + 1] = Math.random() * 30 - 15;
+          positions[i * 3 + 2] = Math.random() * 15 - 10;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({
+          size,
+          color,
+          transparent: true,
+          opacity: 0.7,
+          depthWrite: false
+        });
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+        return points;
+      }
+
+      const blueParticles = createParticleSystem(1400, '#1D6FFF', 0.055);
+      const metalParticles = createParticleSystem(600, '#7A8CA0', 0.045);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      let running = true;
+      let frameId = 0;
+
+      window.addEventListener('mousemove', (event) => {
+        mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (event.clientY / window.innerHeight) * 2 - 1;
+      });
+
+      function drift(points) {
+        const position = points.geometry.attributes.position;
+        const array = position.array;
+        for (let i = 0; i < array.length; i += 3) {
+          array[i + 1] += 0.002;
+          if (array[i + 1] > 15) {
+            array[i + 1] = -15;
+            array[i] = Math.random() * 40 - 20;
+            array[i + 2] = Math.random() * 15 - 10;
+          }
+        }
+        position.needsUpdate = true;
+      }
+
+      function animate() {
+        if (!running) return;
+
+        drift(blueParticles);
+        drift(metalParticles);
+
+        camera.position.x += (mouseX * 0.3 - camera.position.x) * 0.05;
+        camera.position.y += (-mouseY * 0.2 - camera.position.y) * 0.05;
+        camera.lookAt(scene.position);
+
+        renderer.render(scene, camera);
+        frameId = requestAnimationFrame(animate);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          running = false;
+          cancelAnimationFrame(frameId);
+        } else {
+          running = true;
+          animate();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      animate();
+    }
+
+    window.addEventListener('load', initThreeBackground);
+  </script>
+</body>
+</html>
